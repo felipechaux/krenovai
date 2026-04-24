@@ -1,0 +1,321 @@
+{
+  "name": "Krenovai — Contact Form Lead Handler",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "krenovai-contact",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0001-0001-0001-000000000001",
+      "name": "📥 Contact Form Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 300],
+      "webhookId": "a1b2c3d4-0001-0001-0001-000000000099"
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\nconst body = data.body || data;\n\nconst { name, company, email, service, message, submittedAt } = body;\n\n// Guard required fields\nif (!name?.trim() || !email?.trim() || !message?.trim()) {\n  throw new Error('Campos requeridos faltantes: name, email, message');\n}\n\n// Lead score by service type\nconst scoreMap = {\n  bundle:     10,\n  ai:          9,\n  tech:        8,\n  finance:     7,\n  operations:  7,\n  games:       6,\n};\n\nconst leadScore = scoreMap[service] || 5;\nconst priority  = leadScore >= 9 ? '🔴 ALTO'\n                : leadScore >= 7 ? '🟡 MEDIO'\n                : '🟢 NORMAL';\n\nconst serviceLabels = {\n  bundle:     'Paquete Integral (Estrategia + Tech + IA)',\n  ai:         'Automatización IA (n8n / LLMs)',\n  tech:       'App Móvil / Desarrollo Web',\n  finance:    'Finanzas & Marketing Estratégico',\n  operations: 'Operaciones & Procesos Certificados',\n  games:      'Videojuegos Educativos',\n};\nconst serviceLabel = serviceLabels[service] || 'Consulta General';\n\nreturn [{\n  json: {\n    name:         name.trim(),\n    company:      company?.trim() || 'No indicada',\n    email:        email.toLowerCase().trim(),\n    service:      service || 'general',\n    serviceLabel,\n    message:      message.trim(),\n    submittedAt:  submittedAt || new Date().toISOString(),\n    leadScore,\n    priority,\n    receivedAt:   new Date().toLocaleString('es-CO', { timeZone: 'America/Bogota' }),\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0002-0002-0002-000000000002",
+      "name": "🔍 Validate & Enrich Lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [400, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={\n  \"model\": \"gpt-4o-mini\",\n  \"temperature\": 0.2,\n  \"max_tokens\": 600,\n  \"response_format\": { \"type\": \"json_object\" },\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Eres un experto en calificación de leads B2B para Krenovai Solutions, agencia Triple-Motor para PYMES latinoamericanas (Operaciones + Finanzas/Marketing + IA/Tech). Analiza el lead y responde EXCLUSIVAMENTE con un JSON válido con estas propiedades exactas: urgency (número 1-10), buyingIntent (número 1-10), complexity (string: low | medium | high), estimatedDealSize (string: small | medium | large), recommendedAction (string en español, máximo 120 caracteres, qué debe hacer el equipo), nextStep (string en español, acción concreta e inmediata), followUpMessage (string en español, 3-4 oraciones personalizadas y cálidas para responder al prospecto por email, menciona su nombre y empresa si los hay).\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Califica este lead:\\n\\nNombre: {{ $json.name }}\\nEmpresa: {{ $json.company }}\\nEmail: {{ $json.email }}\\nServicio de interés: {{ $json.serviceLabel }}\\nMensaje del prospecto: {{ $json.message }}\\nPuntaje inicial automático: {{ $json.leadScore }}/10\\nPrioridad calculada: {{ $json.priority }}\\nFecha/Hora de recepción: {{ $json.receivedAt }}\"\n    }\n  ]\n}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a1b2c3d4-0003-0003-0003-000000000003",
+      "name": "🤖 AI Lead Qualifier",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [620, 300],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "OpenAI — Authorization Header"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const prev      = $('🔍 Validate & Enrich Lead').first().json;\nconst aiRaw     = $input.first().json;\n\n// Parse the JSON string returned by OpenAI\nlet ai = {};\ntry {\n  const content = aiRaw.choices?.[0]?.message?.content || '{}';\n  ai = JSON.parse(content);\n} catch (e) {\n  ai = {\n    urgency: 5,\n    buyingIntent: 5,\n    complexity: 'medium',\n    estimatedDealSize: 'medium',\n    recommendedAction: 'Revisar manualmente y contactar en 24h.',\n    nextStep: 'Llamar al prospecto para descubrir necesidades.',\n    followUpMessage: `Hola ${prev.name}, gracias por contactarnos. Revisaremos tu solicitud y te responderemos muy pronto.`,\n  };\n}\n\n// Composite priority score (0-20)\nconst compositeScore = (prev.leadScore || 5) + (ai.urgency || 5);\nconst hotLead = compositeScore >= 16;\n\nreturn [{\n  json: {\n    ...prev,\n    ai: {\n      urgency:            ai.urgency,\n      buyingIntent:       ai.buyingIntent,\n      complexity:         ai.complexity,\n      estimatedDealSize:  ai.estimatedDealSize,\n      recommendedAction:  ai.recommendedAction,\n      nextStep:           ai.nextStep,\n      followUpMessage:    ai.followUpMessage,\n    },\n    compositeScore,\n    hotLead,\n    alertEmoji: hotLead ? '🚨' : '📋',\n  }\n}];"
+      },
+      "id": "a1b2c3d4-0004-0004-0004-000000000004",
+      "name": "🧩 Parse AI Analysis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [840, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={ \"success\": true }",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "a1b2c3d4-0005-0005-0005-000000000005",
+      "name": "✅ Respond 200 OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1060, 300]
+    },
+    {
+      "parameters": {
+        "fromEmail": "noreply@krenovai.com",
+        "toEmail": "team@krenovai.com",
+        "subject": "={{ $json.alertEmoji }} [{{ $json.priority }}] Nuevo Lead: {{ $json.name }} — {{ $json.serviceLabel }}",
+        "emailFormat": "html",
+        "message": "=<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <style>\n    body { font-family: 'Segoe UI', Arial, sans-serif; background: #050a14; color: #e2e8f0; margin: 0; padding: 0; }\n    .wrapper { max-width: 640px; margin: 0 auto; padding: 24px; }\n    .header { background: linear-gradient(135deg, #059669, #10b981); border-radius: 12px 12px 0 0; padding: 24px; text-align: center; }\n    .header h1 { margin: 0; font-size: 22px; color: #fff; letter-spacing: 1px; }\n    .header p  { margin: 6px 0 0; font-size: 13px; color: rgba(255,255,255,0.8); }\n    .body { background: #0d1b2a; border: 1px solid rgba(16,185,129,0.15); border-top: none; border-radius: 0 0 12px 12px; padding: 28px; }\n    .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-bottom: 20px; }\n    .badge-hot  { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }\n    .badge-warm { background: rgba(234,179,8,0.12); color: #fbbf24; border: 1px solid rgba(234,179,8,0.25); }\n    .badge-cold { background: rgba(16,185,129,0.1); color: #34d399; border: 1px solid rgba(16,185,129,0.2); }\n    .section { margin-bottom: 20px; }\n    .section h2 { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #10b981; margin: 0 0 10px; }\n    .field { display: flex; gap: 12px; margin-bottom: 8px; font-size: 14px; }\n    .field-label { color: #64748b; min-width: 110px; }\n    .field-value { color: #e2e8f0; font-weight: 500; }\n    .message-box { background: rgba(255,255,255,0.03); border: 1px solid rgba(16,185,129,0.1); border-radius: 8px; padding: 14px; font-size: 14px; color: #94a3b8; line-height: 1.6; }\n    .score-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 10px; }\n    .score-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(16,185,129,0.1); border-radius: 8px; padding: 12px; text-align: center; }\n    .score-num { font-size: 26px; font-weight: 900; color: #10b981; }\n    .score-lbl { font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }\n    .ai-box { background: rgba(16,185,129,0.05); border: 1px solid rgba(16,185,129,0.2); border-radius: 8px; padding: 16px; margin-top: 10px; }\n    .ai-box p { margin: 6px 0; font-size: 13px; color: #94a3b8; line-height: 1.5; }\n    .ai-box strong { color: #34d399; }\n    .cta { text-align: center; margin-top: 24px; }\n    .cta a { display: inline-block; background: #10b981; color: #050a14; font-weight: 700; font-size: 14px; padding: 12px 28px; border-radius: 8px; text-decoration: none; }\n    .footer { text-align: center; margin-top: 20px; font-size: 11px; color: #334155; }\n  </style>\n</head>\n<body>\n<div class=\"wrapper\">\n  <div class=\"header\">\n    <h1>KRENOVAI SOLUTIONS</h1>\n    <p>🚀 Nuevo lead recibido vía el sitio web</p>\n  </div>\n  <div class=\"body\">\n    <span class=\"badge {{ $json.hotLead ? 'badge-hot' : $json.leadScore >= 7 ? 'badge-warm' : 'badge-cold' }}\">{{ $json.priority }} · Score {{ $json.compositeScore }}/20</span>\n\n    <div class=\"section\">\n      <h2>📋 Información del Prospecto</h2>\n      <div class=\"field\"><span class=\"field-label\">Nombre:</span><span class=\"field-value\">{{ $json.name }}</span></div>\n      <div class=\"field\"><span class=\"field-label\">Empresa:</span><span class=\"field-value\">{{ $json.company }}</span></div>\n      <div class=\"field\"><span class=\"field-label\">Email:</span><span class=\"field-value\"><a href=\"mailto:{{ $json.email }}\" style=\"color:#10b981\">{{ $json.email }}</a></span></div>\n      <div class=\"field\"><span class=\"field-label\">Servicio:</span><span class=\"field-value\">{{ $json.serviceLabel }}</span></div>\n      <div class=\"field\"><span class=\"field-label\">Recibido:</span><span class=\"field-value\">{{ $json.receivedAt }}</span></div>\n    </div>\n\n    <div class=\"section\">\n      <h2>💬 Mensaje</h2>\n      <div class=\"message-box\">{{ $json.message }}</div>\n    </div>\n\n    <div class=\"section\">\n      <h2>🤖 Análisis de IA</h2>\n      <div class=\"score-grid\">\n        <div class=\"score-card\"><div class=\"score-num\">{{ $json.ai.urgency }}/10</div><div class=\"score-lbl\">Urgencia</div></div>\n        <div class=\"score-card\"><div class=\"score-num\">{{ $json.ai.buyingIntent }}/10</div><div class=\"score-lbl\">Intención</div></div>\n        <div class=\"score-card\"><div class=\"score-num\">{{ $json.ai.complexity }}</div><div class=\"score-lbl\">Complejidad</div></div>\n      </div>\n      <div class=\"ai-box\">\n        <p><strong>Tamaño estimado:</strong> {{ $json.ai.estimatedDealSize }}</p>\n        <p><strong>Acción recomendada:</strong> {{ $json.ai.recommendedAction }}</p>\n        <p><strong>Próximo paso:</strong> {{ $json.ai.nextStep }}</p>\n      </div>\n    </div>\n\n    <div class=\"cta\">\n      <a href=\"mailto:{{ $json.email }}?subject=Re: Tu consulta a Krenovai Solutions\">Responder al Lead ›</a>\n    </div>\n  </div>\n  <div class=\"footer\">Krenovai Solutions · Automatizado con n8n &amp; AI · {{ $json.receivedAt }}</div>\n</div>\n</body>\n</html>",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0006-0006-0006-000000000006",
+      "name": "📧 Team Notification Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1280, 180],
+      "credentials": {
+        "smtp": {
+          "id": "REPLACE_WITH_YOUR_SMTP_CREDENTIAL_ID",
+          "name": "Krenovai SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "hola@krenovai.com",
+        "toEmail": "={{ $('🧩 Parse AI Analysis').first().json.email }}",
+        "subject": "Re: Tu consulta a Krenovai Solutions — ¡Gracias, {{ $('🧩 Parse AI Analysis').first().json.name }}!",
+        "emailFormat": "html",
+        "message": "=<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <style>\n    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f8fafc; color: #1e293b; margin: 0; padding: 0; }\n    .wrapper { max-width: 600px; margin: 0 auto; background: #fff; }\n    .header { background: linear-gradient(135deg, #059669, #10b981); padding: 32px 28px; text-align: center; }\n    .header h1 { margin: 0; font-size: 20px; color: #fff; letter-spacing: 1px; }\n    .header p  { margin: 8px 0 0; color: rgba(255,255,255,0.85); font-size: 14px; }\n    .body { padding: 32px 28px; }\n    .body p { font-size: 15px; line-height: 1.7; color: #334155; margin: 0 0 16px; }\n    .highlight { background: #f0fdf4; border-left: 3px solid #10b981; padding: 16px 20px; border-radius: 0 8px 8px 0; margin: 20px 0; }\n    .highlight p { margin: 0; font-size: 14px; color: #166534; }\n    .steps { background: #f8fafc; border-radius: 10px; padding: 20px 24px; margin: 20px 0; }\n    .steps h3 { font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #059669; margin: 0 0 14px; }\n    .step { display: flex; gap: 12px; margin-bottom: 10px; font-size: 14px; color: #475569; }\n    .step-num { background: #10b981; color: #fff; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; padding-top: 1px; }\n    .cta { text-align: center; margin: 28px 0; }\n    .cta a { background: #10b981; color: #fff; font-weight: 700; font-size: 15px; padding: 14px 32px; border-radius: 8px; text-decoration: none; display: inline-block; }\n    .footer { border-top: 1px solid #e2e8f0; padding: 20px 28px; text-align: center; }\n    .footer p { font-size: 12px; color: #94a3b8; margin: 4px 0; }\n    .footer .logo { font-weight: 900; color: #10b981; letter-spacing: 2px; font-size: 14px; }\n  </style>\n</head>\n<body>\n<div class=\"wrapper\">\n  <div class=\"header\">\n    <h1>KRENOVAI SOLUTIONS</h1>\n    <p>Tu socio en transformación integral</p>\n  </div>\n  <div class=\"body\">\n    <p>Hola <strong>{{ $('🧩 Parse AI Analysis').first().json.name }}</strong>,</p>\n    <p>Recibimos tu consulta sobre <strong>{{ $('🧩 Parse AI Analysis').first().json.serviceLabel }}</strong> y ya está en manos de nuestro equipo especializado.</p>\n\n    <div class=\"highlight\">\n      <p>{{ $('🧩 Parse AI Analysis').first().json.ai.followUpMessage }}</p>\n    </div>\n\n    <div class=\"steps\">\n      <h3>¿Qué sigue?</h3>\n      <div class=\"step\"><div class=\"step-num\">1</div><span>Un especialista de nuestro equipo revisará tu mensaje en las próximas <strong>4 horas hábiles</strong>.</span></div>\n      <div class=\"step\"><div class=\"step-num\">2</div><span>Te contactaremos al correo <strong>{{ $('🧩 Parse AI Analysis').first().json.email }}</strong> con una propuesta inicial o para coordinar una llamada.</span></div>\n      <div class=\"step\"><div class=\"step-num\">3</div><span>En la llamada de 30 min, mapearemos tus oportunidades de crecimiento sin costo alguno.</span></div>\n    </div>\n\n    <p>Mientras tanto, si tienes más detalles que quieras compartir, simplemente responde este correo.</p>\n\n    <div class=\"cta\">\n      <a href=\"https://krenovai.com#contact\">Ver más sobre nuestros servicios</a>\n    </div>\n\n    <p style=\"font-size:13px;color:#94a3b8;\">¿Preguntas urgentes? Escríbenos directamente a <a href=\"mailto:hola@krenovai.com\" style=\"color:#10b981;\">hola@krenovai.com</a></p>\n  </div>\n  <div class=\"footer\">\n    <div class=\"logo\">KRENOVAI</div>\n    <p>Solutions · Transformación Integral para PYMES</p>\n    <p>Colombia · México · Ecuador · LATAM</p>\n  </div>\n</div>\n</body>\n</html>",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0007-0007-0007-000000000007",
+      "name": "📬 Auto-Reply to Lead",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1280, 300],
+      "credentials": {
+        "smtp": {
+          "id": "REPLACE_WITH_YOUR_SMTP_CREDENTIAL_ID",
+          "name": "Krenovai SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha": "={{ $('🧩 Parse AI Analysis').first().json.receivedAt }}",
+            "Nombre": "={{ $('🧩 Parse AI Analysis').first().json.name }}",
+            "Empresa": "={{ $('🧩 Parse AI Analysis').first().json.company }}",
+            "Email": "={{ $('🧩 Parse AI Analysis').first().json.email }}",
+            "Servicio": "={{ $('🧩 Parse AI Analysis').first().json.serviceLabel }}",
+            "Mensaje": "={{ $('🧩 Parse AI Analysis').first().json.message }}",
+            "Score Inicial": "={{ $('🧩 Parse AI Analysis').first().json.leadScore }}",
+            "Score Compuesto": "={{ $('🧩 Parse AI Analysis').first().json.compositeScore }}",
+            "Prioridad": "={{ $('🧩 Parse AI Analysis').first().json.priority }}",
+            "Urgencia IA": "={{ $('🧩 Parse AI Analysis').first().json.ai.urgency }}",
+            "Intención de Compra IA": "={{ $('🧩 Parse AI Analysis').first().json.ai.buyingIntent }}",
+            "Complejidad": "={{ $('🧩 Parse AI Analysis').first().json.ai.complexity }}",
+            "Tamaño de Deal": "={{ $('🧩 Parse AI Analysis').first().json.ai.estimatedDealSize }}",
+            "Acción Recomendada IA": "={{ $('🧩 Parse AI Analysis').first().json.ai.recommendedAction }}",
+            "Próximo Paso IA": "={{ $('🧩 Parse AI Analysis').first().json.ai.nextStep }}",
+            "Estado": "Nuevo",
+            "Fuente": "krenovai-website"
+          }
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0008-0008-0008-000000000008",
+      "name": "📊 Log to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [1280, 420],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_GSHEETS_CREDENTIAL_ID",
+          "name": "Krenovai Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "hot-lead-condition",
+              "leftValue": "={{ $('🧩 Parse AI Analysis').first().json.hotLead }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1b2c3d4-0009-0009-0009-000000000009",
+      "name": "🔥 Hot Lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1500, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "REPLACE_WITH_YOUR_SLACK_WEBHOOK_URL",
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={\n  \"text\": \"🚨 *HOT LEAD ALERT* 🚨\\n\\n*{{ $('🧩 Parse AI Analysis').first().json.name }}* de *{{ $('🧩 Parse AI Analysis').first().json.company }}*\\n📧 {{ $('🧩 Parse AI Analysis').first().json.email }}\\n💼 {{ $('🧩 Parse AI Analysis').first().json.serviceLabel }}\\n📊 Score compuesto: *{{ $('🧩 Parse AI Analysis').first().json.compositeScore }}/20*\\n\\n> {{ $('🧩 Parse AI Analysis').first().json.ai.nextStep }}\\n\\n_Contactar AHORA — Lead caliente._\"\n}",
+        "options": {}
+      },
+      "id": "a1b2c3d4-0010-0010-0010-000000000010",
+      "name": "🚨 Slack Hot Lead Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1720, 180]
+    }
+  ],
+  "connections": {
+    "📥 Contact Form Webhook": {
+      "main": [
+        [
+          {
+            "node": "🔍 Validate & Enrich Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔍 Validate & Enrich Lead": {
+      "main": [
+        [
+          {
+            "node": "🤖 AI Lead Qualifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🤖 AI Lead Qualifier": {
+      "main": [
+        [
+          {
+            "node": "🧩 Parse AI Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🧩 Parse AI Analysis": {
+      "main": [
+        [
+          {
+            "node": "✅ Respond 200 OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "✅ Respond 200 OK": {
+      "main": [
+        [
+          {
+            "node": "📧 Team Notification Email",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "📬 Auto-Reply to Lead",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "📊 Log to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📧 Team Notification Email": {
+      "main": [
+        [
+          {
+            "node": "🔥 Hot Lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔥 Hot Lead?": {
+      "main": [
+        [
+          {
+            "node": "🚨 Slack Hot Lead Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "errorWorkflow": ""
+  },
+  "versionId": "a1b2c3d4-ffff-ffff-ffff-000000000000",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "krenovai-instance"
+  },
+  "id": "krenovai-contact-workflow-v1",
+  "tags": [
+    { "name": "krenovai" },
+    { "name": "leads" },
+    { "name": "contact-form" }
+  ]
+}

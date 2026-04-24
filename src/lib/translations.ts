@@ -206,44 +206,90 @@ export const t = {
 
   // ─── About ──────────────────────────────────────────────────────────────
   about: {
-    sectionLabel: { es: "Quiénes Somos",         en: "Who We Are" },
-    h2a:          { es: "Tu Socio en",            en: "Your Partner in" },
-    h2b:          { es: "Transformación Integral", en: "Integral Transformation" },
-    p1:           {
-      es: "Krenovai Solutions nació de una frustración simple: las PYMES en Latinoamérica eran atendidas por consultores generalistas que no entendían la tecnología, o por agencias tech que no entendían el negocio. Construimos el puente.",
-      en: "Krenovai Solutions was born from a simple frustration: SMEs in Latin America were being served by generalist consultants who didn't understand tech, or tech agencies that didn't understand business. We built the bridge.",
+    sectionLabel: { es: "Quiénes Somos",          en: "Who We Are" },
+    h2a:          { es: "Tu Socio en",             en: "Your Partner in" },
+    h2b:          { es: "Transformación Integral",  en: "Integral Transformation" },
+    intro: {
+      es: "Tres expertos. Tres países. Una idea que tardó cinco años en gestarse — y que este año se volvió realidad.",
+      en: "Three experts. Three countries. One idea five years in the making — that became reality this year.",
     },
-    p2:           {
-      es: "Nuestro equipo fundador reúne experiencia en operaciones empresariales, estrategia financiera, ingeniería móvil y automatización con IA — una combinación que nos permite pasar del tablero al software funcional sin perder el contexto del negocio.",
-      en: "Our founding team brings together expertise in business operations, financial strategy, mobile engineering, and AI automation — a rare combination that lets us move from whiteboard to working software without losing the business context.",
+
+    // ── Timeline ────────────────────────────────────────────────────────
+    timelineLabel: { es: "Nuestra Historia",        en: "Our Story" },
+    tl1year:       { es: "2021",                    en: "2021" },
+    tl1title:      { es: "Tres caminos, una misión", en: "Three Paths, One Mission" },
+    tl1desc:       {
+      es: "Alma, Anita y Felipe comienzan sus carreras de forma independiente — cada uno construyendo maestría profunda en su campo: procesos, finanzas y tecnología.",
+      en: "Alma, Anita, and Felipe each begin independent careers, building deep mastery in their fields: processes, finance, and technology.",
     },
+    tl2year:       { es: "2021–2025",               en: "2021–2025" },
+    tl2title:      { es: "Cinco años de excelencia", en: "Five Years of Excellence" },
+    tl2desc:       {
+      es: "Proyectos reales, clientes reales, resultados reales. Cada uno demostrando que su enfoque funciona — por separado.",
+      en: "Real projects, real clients, real results. Each proving their approach works — independently.",
+    },
+    tl3year:       { es: "2026",                    en: "2026" },
+    tl3title:      { es: "El momento Krenovai",     en: "The Krenovai Moment" },
+    tl3desc:       {
+      es: "Este año decidimos combinar nuestro conocimiento. La pregunta fue simple: ¿qué pasaría si los tres motores trabajaran como uno solo? La respuesta fue Krenovai.",
+      en: "This year we decided to combine our knowledge. The question was simple: what if all three engines worked as one? The answer was Krenovai.",
+    },
+
+    // ── Team ────────────────────────────────────────────────────────────
+    teamLabel:  { es: "El Equipo Fundador",         en: "The Founding Team" },
+    teamTitle:  { es: "Las Personas Detrás del Motor", en: "The People Behind the Engine" },
+    teamIntro:  {
+      es: "No somos una agencia de relleno. Somos tres especialistas de nivel world-class que decidieron hacer algo diferente.",
+      en: "We are not a filler agency. We are three world-class specialists who decided to do something different.",
+    },
+    engineBadge: { es: "Motor", en: "Engine" },
+
+    m1name:    { es: "Alma García",       en: "Alma García" },
+    m1country: { es: "Tampico, México 🇲🇽", en: "Tampico, Mexico 🇲🇽" },
+    m1role:    { es: "COO & Cofundadora", en: "COO & Co-Founder" },
+    m1engine:  { es: "Operaciones",       en: "Operations" },
+    m1title:   { es: "15+ años · Experta en Certificaciones & Procesos", en: "15+ yrs · Expert in Certifications & Processes" },
+    m1bio:     {
+      es: "Con más de 15 años transformando organizaciones mediante metodologías LEAN e ISO, Alma es una de las voces más experimentadas en certificación de procesos en Latinoamérica. Convierte el caos operativo en sistemas que escalan solos — y lo ha hecho docenas de veces.",
+      en: "With over 15 years transforming organizations through LEAN and ISO methodologies, Alma is one of the most experienced voices in process certification in Latin America. She turns operational chaos into self-scaling systems — and has done it dozens of times.",
+    },
+    m1s1: { es: "Certificaciones ISO & LEAN", en: "ISO & LEAN Certifications" },
+    m1s2: { es: "Mapeo de procesos",          en: "Process Mapping" },
+    m1s3: { es: "Gestión del cambio",         en: "Change Management" },
+    m1s4: { es: "Optimización organizacional", en: "Organizational Optimization" },
+
+    m2name:    { es: "Anita Grijalva",    en: "Anita Grijalva" },
+    m2country: { es: "Quito, Ecuador 🇪🇨", en: "Quito, Ecuador 🇪🇨" },
+    m2role:    { es: "CMO & Cofundadora", en: "CMO & Co-Founder" },
+    m2engine:  { es: "Finanzas & Marketing", en: "Finance & Marketing" },
+    m2title:   { es: "Experta en Finanzas & Marketing Estratégico", en: "Expert in Finance & Strategic Marketing" },
+    m2bio:     {
+      es: "Anita fusiona el pensamiento financiero con la estrategia de crecimiento para lograr resultados que se miden en ROI, no en impresiones. Cada campaña que diseña tiene una hoja de cálculo detrás.",
+      en: "Anita fuses financial thinking with growth strategy to deliver results measured in ROI, not impressions. Every campaign she designs has a spreadsheet behind it.",
+    },
+    m2s1: { es: "Modelado financiero",      en: "Financial Modeling" },
+    m2s2: { es: "Growth hacking",           en: "Growth Hacking" },
+    m2s3: { es: "Marketing digital ROI",    en: "ROI Digital Marketing" },
+    m2s4: { es: "Estrategia de marca LATAM", en: "LATAM Brand Strategy" },
+
+    m3name:    { es: "Felipe Chaux",         en: "Felipe Chaux" },
+    m3country: { es: "Bogotá, Colombia 🇨🇴",  en: "Bogotá, Colombia 🇨🇴" },
+    m3role:    { es: "CTO & Cofundador",     en: "CTO & Co-Founder" },
+    m3engine:  { es: "IA & Tecnología",      en: "AI & Tech" },
+    m3title:   { es: "Senior Software Developer — 10 años en Tech, 8 en Apps, 2 con IA", en: "Senior Software Developer — 10 yrs in Tech, 8 in Apps, 2 with AI" },
+    m3bio:     {
+      es: "10 años en la industria tech, 8 de ellos construyendo apps móviles y plataformas web que llegan a producción. Hace 2 años adoptó herramientas de IA para entregar 3 veces más rápido — y ya no hay vuelta atrás. Es el tipo que conecta tu CRM con WhatsApp antes del almuerzo y lo despliega en producción por la tarde.",
+      en: "10 years in the tech industry, 8 of them shipping mobile apps and web platforms to production. 2 years ago he adopted AI tools to deliver 3x faster — and there's no going back. He's the guy who connects your CRM to WhatsApp before lunch and deploys to production by afternoon.",
+    },
+    m3s1: { es: "Apps móviles nativas",    en: "Native Mobile Apps" },
+    m3s2: { es: "Automatización IA / n8n", en: "AI Automation / n8n" },
+    m3s3: { es: "Desarrollo web full-stack", en: "Full-Stack Web Dev" },
+    m3s4: { es: "Integración de LLMs",     en: "LLM Integration" },
+
     quote: {
-      es: "Fundamos Krenovai porque vimos demasiados negocios brillantes en Latinoamérica frenados no por falta de ambición — sino por procesos rotos, tecnología obsoleta y estrategia dispersa.",
-      en: "We founded Krenovai because we saw too many brilliant Latin American businesses held back not by ambition — but by broken processes, outdated tech, and scattered strategy.",
+      es: "Cinco años construyendo expertise por separado. Este año decidimos que era hora de combinarlo todo — y hacer algo verdaderamente diferente para las PYMES de Latinoamérica.",
+      en: "Five years building expertise separately. This year we decided it was time to combine it all — and do something truly different for Latin America's SMEs.",
     },
-    founderRole: { es: "CTO & Cofundador, Krenovai Solutions", en: "CTO & Co-Founder, Krenovai Solutions" },
-    v1title: { es: "Excelencia Certificada",  en: "Certified Excellence" },
-    v1desc:  {
-      es: "Cada proceso que diseñamos está fundamentado en estándares internacionales — ISO, LEAN y más.",
-      en: "Every process we design is grounded in international standards — ISO, LEAN, and beyond.",
-    },
-    v2title: { es: "Socios, No Proveedores", en: "Partner, Not Vendor" },
-    v2desc:  {
-      es: "Nos integramos a tu negocio, medimos lo que importa y nos quedamos hasta que los resultados aparezcan.",
-      en: "We embed ourselves in your business, measure what matters, and stay until results show.",
-    },
-    v3title: { es: "Mentalidad Tech-First",  en: "Tech-First Mindset" },
-    v3desc:  {
-      es: "Desde agentes de IA hasta apps móviles, construimos herramientas que multiplican la capacidad de tu equipo — no la reemplazan.",
-      en: "From AI agents to mobile apps, we build tools that multiply your team's capacity — not replace it.",
-    },
-    v4title: { es: "Nativos de Latinoamérica", en: "Latin America Native" },
-    v4desc:  {
-      es: "Entendemos el mercado LATAM — las regulaciones, la cultura y las oportunidades únicas de la región.",
-      en: "We understand the LATAM market — the regulations, the culture, and the opportunities unique to the region.",
-    },
-    floatLabel1: { es: "Enfoque de mercado",     en: "Market focus" },
-    floatLabel2: { es: "Modelo triple-motor",    en: "Triple-engine model" },
   },
 
   // ─── Contact ─────────────────────────────────────────────────────────────
