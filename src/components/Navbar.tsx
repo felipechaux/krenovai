@@ -19,6 +19,7 @@ export default function Navbar() {
   const navLinks = [
     { label: tx(t.nav.services),  href: "#services" },
     { label: tx(t.nav.bundle),    href: "#bundle" },
+    { label: tx(t.nav.pricing),   href: "#pricing" },
     { label: tx(t.nav.portfolio), href: "#portfolio" },
     { label: tx(t.nav.about),     href: "#about" },
     { label: tx(t.nav.contact),   href: "#contact" },

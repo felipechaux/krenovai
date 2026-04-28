@@ -5,6 +5,7 @@ export const t = {
   nav: {
     services:  { es: "Servicios",      en: "Services" },
     bundle:    { es: "Paquete Integral", en: "Trinity Bundle" },
+    pricing:   { es: "Precios",         en: "Pricing" },
     portfolio: { es: "Portafolio",     en: "Portfolio" },
     about:     { es: "Nosotros",       en: "About" },
     contact:   { es: "Contacto",       en: "Contact" },
@@ -347,6 +348,74 @@ export const t = {
     errName:      { es: "El nombre es obligatorio", en: "Name is required" },
     errEmail:     { es: "Ingresa un correo válido", en: "A valid email is required" },
     errMsg:       { es: "Cuéntanos algo sobre tu proyecto", en: "Tell us a bit about your project" },
+  },
+
+  // ─── Pricing ─────────────────────────────────────────────────────────────
+  pricing: {
+    sectionLabel: { es: "Paquetes Tecnológicos para PYMES", en: "Tech Packages for SMEs" },
+    h2a:  { es: "Tecnología real,",           en: "Real technology," },
+    h2b:  { es: "precios para PYMES",         en: "priced for SMEs" },
+    intro: {
+      es: "Pagas una vez. Sin mensualidades ocultas. Sin contratos. Solo tecnología que trabaja para tu negocio desde el primer día.",
+      en: "Pay once. No hidden fees. No contracts. Just technology that works for your business from day one.",
+    },
+    note: {
+      es: "¿Tu negocio necesita algo diferente? Armamos un paquete 100% a tu medida. Escríbenos sin compromiso.",
+      en: "Does your business need something different? We build a 100% custom package. Reach out — no commitment.",
+    },
+    deliveryLabel: { es: "Entrega en", en: "Delivered in" },
+
+    // ── Plan 1: DESPEGUE ──────────────────────────────────────────────────
+    p1name:    { es: "DESPEGUE",                              en: "LAUNCHPAD" },
+    p1tagline: { es: "Tu primera presencia digital profesional", en: "Your first professional digital presence" },
+    p1price:   { es: "$490",                                  en: "$490" },
+    p1currency:{ es: "USD · pago único",                      en: "USD · one-time" },
+    p1delivery:{ es: "7–10 días hábiles",                     en: "7–10 business days" },
+    p1roi:     { es: "El primer paso que tu PYME necesita",   en: "The first step your SME needs" },
+    p1f1: { es: "Landing page profesional con diseño moderno y SEO básico", en: "Professional landing page with modern design & basic SEO" },
+    p1f2: { es: "Chatbot WhatsApp: horario, FAQ y respuestas automáticas",  en: "WhatsApp chatbot: hours, FAQ & auto-replies" },
+    p1f3: { es: "1 automatización n8n (leads de formulario → WhatsApp + email)", en: "1 n8n automation (form leads → WhatsApp + email)" },
+    p1f4: { es: "Formulario de contacto con notificación instantánea",      en: "Contact form with instant notification" },
+    p1f5: { es: "30 días de soporte post-entrega incluido",                 en: "30 days of post-delivery support included" },
+    p1f6: { es: "Dashboard de métricas personalizado",                      en: "Custom metrics dashboard" },
+    p1f7: { es: "Chatbot IA conversacional con GPT",                        en: "Conversational AI chatbot with GPT" },
+    p1f8: { es: "Automatizaciones avanzadas con n8n",                       en: "Advanced n8n automations" },
+    p1cta: { es: "Empezar con Despegue",                                    en: "Start with Launchpad" },
+
+    // ── Plan 2: IMPULSO (Most Popular) ────────────────────────────────────
+    p2name:    { es: "IMPULSO",                                   en: "MOMENTUM" },
+    p2badge:   { es: "MÁS POPULAR",                              en: "MOST POPULAR" },
+    p2tagline: { es: "Ventas y atención al cliente en piloto automático", en: "Sales & support on autopilot" },
+    p2price:   { es: "$990",                                      en: "$990" },
+    p2currency:{ es: "USD · pago único",                          en: "USD · one-time" },
+    p2delivery:{ es: "2–3 semanas",                               en: "2–3 weeks" },
+    p2roi:     { es: "Recupera tu inversión en 4–6 semanas",      en: "Recover your investment in 4–6 weeks" },
+    p2f1: { es: "Sitio web completo con catálogo de productos o servicios", en: "Full website with product or service catalogue" },
+    p2f2: { es: "Chatbot IA en WhatsApp con GPT (atiende clientes 24/7)",   en: "AI WhatsApp chatbot with GPT (serves clients 24/7)" },
+    p2f3: { es: "3 automatizaciones n8n (pedidos, citas, seguimiento)",     en: "3 n8n automations (orders, bookings, follow-up)" },
+    p2f4: { es: "Dashboard básico: leads, ventas y actividad reciente",     en: "Basic dashboard: leads, sales & recent activity" },
+    p2f5: { es: "Integración con Google Sheets o CRM básico",               en: "Google Sheets or basic CRM integration" },
+    p2f6: { es: "60 días de soporte post-entrega incluido",                 en: "60 days of post-delivery support included" },
+    p2f7: { es: "Reportes automáticos por WhatsApp y email",                en: "Automated reports via WhatsApp & email" },
+    p2f8: { es: "App web instalable en celular (PWA)",                      en: "Installable web app for mobile (PWA)" },
+    p2cta: { es: "Empezar con Impulso",                                     en: "Start with Momentum" },
+
+    // ── Plan 3: ÉLITE ─────────────────────────────────────────────────────
+    p3name:    { es: "ÉLITE",                                         en: "ELITE" },
+    p3tagline: { es: "Tu empresa en modo automático",                 en: "Your business on full autopilot" },
+    p3price:   { es: "$1,990",                                        en: "$1,990" },
+    p3currency:{ es: "USD · pago único",                              en: "USD · one-time" },
+    p3delivery:{ es: "4–6 semanas",                                   en: "4–6 weeks" },
+    p3roi:     { es: "Automatiza y escala toda tu operación en 60 días", en: "Automate & scale your full operation in 60 days" },
+    p3f1: { es: "Web app completa con panel de administración propio",          en: "Full web app with your own admin panel" },
+    p3f2: { es: "Agente IA WhatsApp avanzado: gestiona ventas, citas y soporte", en: "Advanced WhatsApp AI agent: handles sales, bookings & support" },
+    p3f3: { es: "5 automatizaciones n8n a medida con IA integrada",             en: "5 custom n8n automations with integrated AI" },
+    p3f4: { es: "Dashboard ejecutivo con métricas en tiempo real",              en: "Executive dashboard with real-time metrics" },
+    p3f5: { es: "App web instalable en celular (PWA) + diseño personalizado",   en: "Installable mobile web app (PWA) + custom design" },
+    p3f6: { es: "Integraciones con tus herramientas actuales (CRM, ERP, etc.)", en: "Integrations with your current tools (CRM, ERP, etc.)" },
+    p3f7: { es: "Reportes automáticos por WhatsApp y email con resumen IA",     en: "Automated WhatsApp & email reports with AI summary" },
+    p3f8: { es: "90 días de soporte prioritario post-entrega incluido",         en: "90 days of priority post-delivery support included" },
+    p3cta: { es: "Empezar con Élite",                                           en: "Start with Elite" },
   },
 
   // ─── Footer ──────────────────────────────────────────────────────────────

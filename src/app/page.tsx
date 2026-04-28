@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/sections/HeroSection";
 import ServicesSection from "@/components/sections/ServicesSection";
 import BundleSection from "@/components/sections/BundleSection";
+import PricingSection from "@/components/sections/PricingSection";
 import PortfolioSection from "@/components/sections/PortfolioSection";
 import AboutSection from "@/components/sections/AboutSection";
 import ContactSection from "@/components/sections/ContactSection";
@@ -26,6 +27,7 @@ export default function Home() {
           <HeroSection />
           <ServicesSection />
           <BundleSection />
+          <PricingSection />
           <PortfolioSection />
           <AboutSection />
           <ContactSection />
